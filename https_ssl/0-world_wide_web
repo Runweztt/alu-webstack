@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Displays DNS record information for the subdomains of a given domain.
+# shellcheck disable=SC2086
+
+domain="$1"
+subdomain="$2"
+
+audit_subdomain()
+{
+    dig +noall +answer $1.$domain |
+        awk -v subdomain="$1" \
+        '{print "The subdomain " subdomain " is a " $4 \
+        " record and points to " $5}'
+}
+
+if [ "$#" -eq 2 ]; then
+    audit_subdomain "$subdomain"
+else
+    audit_subdomain "www"
+    audit_subdomain "lb-01"
+    audit_subdomain "web-01"
+    audit_subdomain "web-02"
+fi
